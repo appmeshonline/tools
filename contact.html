@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact — appmehs.online</title>
+  <meta name="description" content="Get in touch with the appmehs.online team. Send us your questions, suggestions, or feedback.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://appmehs.online/contact.html">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dark-mode.css">
+</head>
+<body>
+  <div id="header-slot"></div>
+
+  <main>
+    <div class="page-header">
+      <div class="container">
+        <div class="breadcrumb">
+          <a href="index.html">Home</a>
+          <span class="sep">/</span>
+          <span>Contact</span>
+        </div>
+        <h1>Contact Us</h1>
+        <p>Have a question or suggestion? We'd love to hear from you.</p>
+      </div>
+    </div>
+
+    <section class="content-page">
+      <div class="container">
+        <div class="contact-form" id="contact-form-wrapper">
+          <!--
+            Using formsubmit.co to send form data to email.
+            First submission will require email confirmation — check inbox of info@digitechinfo.net
+          -->
+          <form id="contact-form" action="https://formsubmit.co/info@digitechinfo.net" method="POST">
+            <!-- FormSubmit settings -->
+            <input type="hidden" name="_subject" value="New Contact from appmehs.online">
+            <input type="hidden" name="_captcha" value="true">
+            <input type="hidden" name="_template" value="table">
+            <input type="hidden" name="_next" value="https://appmehs.online/contact.html?sent=true">
+            <!-- Honeypot anti-spam -->
+            <input type="text" name="_honey" style="display:none">
+
+            <div class="form-group">
+              <label class="form-label" for="contact-name">Your Name</label>
+              <input type="text" class="form-input" id="contact-name" name="name" placeholder="John Doe" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="contact-email">Email Address</label>
+              <input type="email" class="form-input" id="contact-email" name="email" placeholder="john@example.com" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="contact-subject">Subject</label>
+              <select class="form-select" id="contact-subject" name="subject">
+                <option value="General Inquiry">General Inquiry</option>
+                <option value="Tool Suggestion">Tool Suggestion</option>
+                <option value="Bug Report">Bug Report</option>
+                <option value="Feedback">Feedback</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="contact-message">Message</label>
+              <textarea class="form-textarea" id="contact-message" name="message" placeholder="Write your message here..." rows="5" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;" id="submit-btn">Send Message</button>
+          </form>
+
+          <!-- Success message shown when redirected back with ?sent=true -->
+          <div id="contact-success" style="display: none; text-align: center; padding: 40px 0;">
+            <div style="font-size: 3rem; margin-bottom: 16px;">✅</div>
+            <h3>Message Sent!</h3>
+            <p style="margin-top: 8px;">Thank you for reaching out. We'll get back to you as soon as possible at your email.</p>
+            <button class="btn btn-secondary" style="margin-top: 20px;" onclick="resetContactForm()">Send Another Message</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer-slot"></div>
+
+  <script src="js/tools-registry.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    // Check if redirected back after successful submit
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('sent') === 'true') {
+        document.getElementById('contact-form').style.display = 'none';
+        document.getElementById('contact-success').style.display = 'block';
+      }
+    });
+
+    function resetContactForm() {
+      document.getElementById('contact-form').style.display = 'block';
+      document.getElementById('contact-success').style.display = 'none';
+      document.getElementById('contact-form').reset();
+      // Remove ?sent=true from URL
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Slug Generator — URL-Friendly Slug | appmehs.online</title>
+  <meta name="description" content="Convert any text to URL-friendly slugs for better SEO. Free online slug generator.">
+  <link rel="canonical" href="https://appmehs.online/tools/seo/slug-generator.html">
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/tools.css">
+  <link rel="stylesheet" href="../../css/dark-mode.css">
+</head>
+<body>
+  <div id="header-slot"></div>
+  <main>
+    <div class="page-header">
+      <div class="container">
+        <div class="breadcrumb"><a href="../../index.html">Home</a><span class="sep">/</span><a href="../../all-tools.html?cat=seo">SEO Tools</a><span class="sep">/</span><span>Slug Generator</span></div>
+        <h1>🔗 Slug Generator</h1>
+        <p>Convert any text to a URL-friendly slug for better SEO.</p>
+      </div>
+    </div>
+    <section class="tool-page">
+      <div class="container">
+        <div class="tool-workspace">
+          <div class="form-group"><label class="form-label" for="input">Enter Text</label><input type="text" class="form-input" id="input" placeholder="My Blog Post Title!" oninput="generateSlug()" style="font-size:1.1rem;padding:14px;"></div>
+          <div class="settings-panel">
+            <div class="setting-item"><label for="separator">Separator</label>
+              <select id="separator" onchange="generateSlug()"><option value="-">Hyphen (-)</option><option value="_">Underscore (_)</option></select>
+            </div>
+            <div class="setting-item"><label for="max-length">Max Length</label><input type="number" id="max-length" value="80" min="10" max="200" onchange="generateSlug()"></div>
+          </div>
+          <div class="form-group"><label class="form-label">Generated Slug</label>
+            <div style="display:flex;gap:8px;">
+              <input type="text" class="form-input" id="output" readonly style="font-family:monospace;font-size:1rem;flex:1;">
+              <button class="btn btn-primary" onclick="copyToClipboard(document.getElementById('output').value)">Copy</button>
+            </div>
+          </div>
+          <div class="form-group"><label class="form-label">Preview URL</label>
+            <div style="padding:12px 16px;background:var(--bg-secondary);border-radius:var(--radius-md);font-family:monospace;font-size:0.9rem;color:var(--text-secondary);">https://example.com/<span id="preview-slug" style="color:var(--primary);font-weight:600;"></span></div>
+          </div>
+        </div>
+        <div class="tool-info" style="margin-top: 24px;">
+          <h3>📖 How to Use</h3>
+          <ul><li>Type or paste any text in the input field.</li><li>The slug is generated in real-time.</li><li>Choose separator (hyphen or underscore) and max length.</li></ul>
+        </div>
+        <div class="related-tools" style="margin-top: 32px;"><h3>Related Tools</h3><div class="related-tools-grid tools-grid" id="related-tools-grid"></div></div>
+      </div>
+    </section>
+  </main>
+  <div id="footer-slot"></div>
+  <script src="../../js/tools-registry.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/app.js"></script>
+  <script>
+    function generateSlug() {
+      const text = document.getElementById('input').value;
+      const sep = document.getElementById('separator').value;
+      const maxLen = parseInt(document.getElementById('max-length').value) || 80;
+      let slug = text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s-]/g, '').replace(/[\s-]+/g, sep).replace(new RegExp(`^${sep === '-' ? '\\-' : sep}+|${sep === '-' ? '\\-' : sep}+$`, 'g'), '');
+      if (slug.length > maxLen) slug = slug.substring(0, maxLen).replace(new RegExp(`${sep === '-' ? '\\-' : sep}+$`), '');
+      document.getElementById('output').value = slug;
+      document.getElementById('preview-slug').textContent = slug;
+    }
+    document.addEventListener('DOMContentLoaded', () => { setTimeout(() => renderRelatedTools('slug-generator'), 60); });
+  </script>
+</body>
+</html>

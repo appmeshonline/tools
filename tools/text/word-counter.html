@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Word Counter — Free Online Word Count Tool | appmehs.online</title>
+  <meta name="description" content="Count words, characters, sentences, paragraphs and estimate reading time. Free online word counter tool.">
+  <link rel="canonical" href="https://appmehs.online/tools/text/word-counter.html">
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/tools.css">
+  <link rel="stylesheet" href="../../css/dark-mode.css">
+</head>
+<body>
+  <div id="header-slot"></div>
+  <main>
+    <div class="page-header">
+      <div class="container">
+        <div class="breadcrumb">
+          <a href="../../index.html">Home</a><span class="sep">/</span>
+          <a href="../../all-tools.html?cat=text">Text Tools</a><span class="sep">/</span>
+          <span>Word Counter</span>
+        </div>
+        <h1>📝 Word Counter</h1>
+        <p>Count words, characters, sentences, paragraphs and estimate reading time instantly.</p>
+      </div>
+    </div>
+    <section class="tool-page">
+      <div class="container">
+        <div class="tool-workspace">
+          <div class="tool-workspace-header">
+            <h3>Enter Your Text</h3>
+            <div class="tool-actions">
+              <button class="btn btn-sm btn-secondary" onclick="document.getElementById('input').value='';countWords()">Clear</button>
+              <button class="btn btn-sm btn-secondary" onclick="copyToClipboard(document.getElementById('input').value)">Copy</button>
+            </div>
+          </div>
+          <textarea class="tool-textarea" id="input" placeholder="Paste or type your text here..." oninput="countWords()"></textarea>
+          <div class="stats-bar" id="stats">
+            <div class="stat-item"><span class="stat-value" id="words">0</span><span class="stat-label">Words</span></div>
+            <div class="stat-item"><span class="stat-value" id="chars">0</span><span class="stat-label">Characters</span></div>
+            <div class="stat-item"><span class="stat-value" id="chars-no-space">0</span><span class="stat-label">No Spaces</span></div>
+            <div class="stat-item"><span class="stat-value" id="sentences">0</span><span class="stat-label">Sentences</span></div>
+            <div class="stat-item"><span class="stat-value" id="paragraphs">0</span><span class="stat-label">Paragraphs</span></div>
+            <div class="stat-item"><span class="stat-value" id="reading-time">0s</span><span class="stat-label">Reading</span></div>
+          </div>
+        </div>
+        <div class="tool-info" style="margin-top: 24px;">
+          <h3>📖 How to Use</h3>
+          <ul>
+            <li>Type or paste your text into the text area above.</li>
+            <li>Word count, character count, sentence count, paragraph count and reading time update in real-time.</li>
+            <li>Use the Copy button to copy the text.</li>
+            <li>Use the Clear button to reset.</li>
+          </ul>
+        </div>
+        <div class="related-tools" style="margin-top: 32px;">
+          <h3>Related Tools</h3>
+          <div class="related-tools-grid tools-grid" id="related-tools-grid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="footer-slot"></div>
+  <script src="../../js/tools-registry.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/app.js"></script>
+  <script>
+    function countWords() {
+      const text = document.getElementById('input').value;
+      const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+      const chars = text.length;
+      const charsNoSpace = text.replace(/\s/g, '').length;
+      const sentences = text.trim() ? (text.match(/[.!?]+/g) || []).length || (words > 0 ? 1 : 0) : 0;
+      const paragraphs = text.trim() ? text.split(/\n\s*\n/).filter(p => p.trim()).length || (text.trim() ? 1 : 0) : 0;
+      const readingMin = Math.floor(words / 200);
+      const readingSec = Math.round((words % 200) / 200 * 60);
+      const readingTime = readingMin > 0 ? `${readingMin}m ${readingSec}s` : `${readingSec}s`;
+
+      document.getElementById('words').textContent = words;
+      document.getElementById('chars').textContent = chars;
+      document.getElementById('chars-no-space').textContent = charsNoSpace;
+      document.getElementById('sentences').textContent = sentences;
+      document.getElementById('paragraphs').textContent = paragraphs;
+      document.getElementById('reading-time').textContent = readingTime;
+    }
+    document.addEventListener('DOMContentLoaded', () => { setTimeout(() => renderRelatedTools('word-counter'), 60); });
+  </script>
+</body>
+</html>

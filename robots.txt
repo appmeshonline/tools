@@ -1,0 +1,10 @@
+# robots.txt for appmehs.online
+# Generated on 2026-04-11
+
+User-agent: *
+Allow: /
+Disallow: /components/
+Disallow: /pages/
+
+# Sitemap
+Sitemap: https://appmehs.online/sitemap.xml

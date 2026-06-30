@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Typing Test — Test Your Typing Speed | appmehs.online</title>
+  <meta name="description" content="Test your typing speed and accuracy. Track WPM, accuracy, and improve your typing skills.">
+  <link rel="canonical" href="https://appmehs.online/tools/text/typing-test.html">
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/tools.css">
+  <link rel="stylesheet" href="../../css/dark-mode.css">
+</head>
+<body>
+  <div id="header-slot"></div>
+  <main>
+    <div class="page-header">
+      <div class="container">
+        <div class="breadcrumb"><a href="../../index.html">Home</a><span class="sep">/</span><a href="../../all-tools.html?cat=text">Text Tools</a><span class="sep">/</span><span>Typing Test</span></div>
+        <h1>⚡ Typing Test</h1>
+        <p>Test your typing speed and accuracy with real-time WPM tracking.</p>
+      </div>
+    </div>
+    <section class="tool-page">
+      <div class="container">
+        <div class="tool-workspace">
+          <div class="stats-bar">
+            <div class="stat-item"><span class="stat-value" id="wpm">0</span><span class="stat-label">WPM</span></div>
+            <div class="stat-item"><span class="stat-value" id="accuracy">100%</span><span class="stat-label">Accuracy</span></div>
+            <div class="stat-item"><span class="stat-value" id="time-left">60</span><span class="stat-label">Seconds</span></div>
+            <div class="stat-item"><span class="stat-value" id="errors">0</span><span class="stat-label">Errors</span></div>
+          </div>
+          <div class="progress-bar-container"><div class="progress-bar-fill" id="progress"></div></div>
+          <div class="option-cards" style="margin-bottom: 16px;">
+            <button class="option-card active" onclick="setDuration(30)">30s</button>
+            <button class="option-card" onclick="setDuration(60)">60s</button>
+            <button class="option-card" onclick="setDuration(120)">120s</button>
+          </div>
+          <div class="typing-text-display" id="text-display"></div>
+          <input type="text" class="form-input" id="typing-input" placeholder="Start typing here..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="font-size: 1.1rem; padding: 14px; margin-top: 12px;">
+          <div class="tool-controls" style="justify-content: center;">
+            <button class="btn btn-primary btn-lg" id="restart-btn" onclick="initTest()">Restart</button>
+          </div>
+        </div>
+        <div class="tool-info" style="margin-top: 24px;">
+          <h3>📖 How to Use</h3>
+          <ul><li>Select a duration (30s, 60s, or 120s).</li><li>Click the input field and start typing the displayed text.</li><li>Timer starts on your first keypress.</li><li>Track your WPM and accuracy in real-time.</li></ul>
+        </div>
+        <div class="related-tools" style="margin-top: 32px;"><h3>Related Tools</h3><div class="related-tools-grid tools-grid" id="related-tools-grid"></div></div>
+      </div>
+    </section>
+  </main>
+  <div id="footer-slot"></div>
+  <script src="../../js/tools-registry.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/app.js"></script>
+  <script>
+    const PARAGRAPHS = [
+      "The quick brown fox jumps over the lazy dog. Pack my box with five dozen liquor jugs. How vexingly quick daft zebras jump. The five boxing wizards jump quickly. Amazingly few discotheques provide jukeboxes.",
+      "Technology is best when it brings people together. Innovation distinguishes between a leader and a follower. The advance of technology is based on making it fit in so that you don't even notice it.",
+      "Programming is the art of telling another human what one wants the computer to do. Code is like humor. When you have to explain it, it's bad. First solve the problem then write the code.",
+      "The greatest glory in living lies not in never falling but in rising every time we fall. The way to get started is to quit talking and begin doing. Life is what happens when you are busy making other plans."
+    ];
+
+    let duration = 30, timer = null, startTime = null, charIndex = 0, errors = 0, started = false, testText = '';
+
+    function setDuration(d) {
+      duration = d;
+      document.querySelectorAll('.option-card').forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+      initTest();
+    }
+
+    function initTest() {
+      clearInterval(timer);
+      started = false; startTime = null; charIndex = 0; errors = 0;
+      testText = PARAGRAPHS[Math.floor(Math.random() * PARAGRAPHS.length)];
+      const display = document.getElementById('text-display');
+      display.innerHTML = testText.split('').map((c, i) => `<span class="char" id="c${i}">${c}</span>`).join('');
+      document.getElementById('c0').classList.add('current');
+      document.getElementById('typing-input').value = '';
+      document.getElementById('typing-input').disabled = false;
+      document.getElementById('typing-input').focus();
+      document.getElementById('wpm').textContent = '0';
+      document.getElementById('accuracy').textContent = '100%';
+      document.getElementById('time-left').textContent = duration;
+      document.getElementById('errors').textContent = '0';
+      document.getElementById('progress').style.width = '0%';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initTest();
+      const input = document.getElementById('typing-input');
+      input.addEventListener('input', (e) => {
+        if (!started) { started = true; startTime = Date.now(); timer = setInterval(tick, 1000); }
+        const val = e.target.value;
+        const lastChar = val[val.length - 1];
+        if (charIndex >= testText.length) return;
+        const expected = testText[charIndex];
+        const span = document.getElementById('c' + charIndex);
+        if (lastChar === expected) {
+          span.classList.remove('current'); span.classList.add('correct');
+        } else {
+          span.classList.remove('current'); span.classList.add('incorrect'); errors++;
+        }
+        charIndex++;
+        document.getElementById('errors').textContent = errors;
+        if (charIndex < testText.length) {
+          document.getElementById('c' + charIndex).classList.add('current');
+        }
+        updateStats();
+        e.target.value = '';
+        if (charIndex >= testText.length) endTest();
+      });
+      setTimeout(() => renderRelatedTools('typing-test'), 60);
+    });
+
+    function tick() {
+      const elapsed = Math.floor((Date.now() - startTime) / 1000);
+      const remaining = Math.max(0, duration - elapsed);
+      document.getElementById('time-left').textContent = remaining;
+      document.getElementById('progress').style.width = ((elapsed / duration) * 100) + '%';
+      updateStats();
+      if (remaining <= 0) endTest();
+    }
+
+    function updateStats() {
+      const elapsed = (Date.now() - startTime) / 60000;
+      const words = charIndex / 5;
+      const wpm = elapsed > 0 ? Math.round(words / elapsed) : 0;
+      const accuracy = charIndex > 0 ? Math.round(((charIndex - errors) / charIndex) * 100) : 100;
+      document.getElementById('wpm').textContent = wpm;
+      document.getElementById('accuracy').textContent = accuracy + '%';
+    }
+
+    function endTest() {
+      clearInterval(timer);
+      document.getElementById('typing-input').disabled = true;
+      updateStats();
+      showToast('Test complete! Your WPM: ' + document.getElementById('wpm').textContent);
+    }
+  </script>
+</body>
+</html>

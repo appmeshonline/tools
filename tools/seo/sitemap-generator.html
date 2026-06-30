@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sitemap Generator — Create XML Sitemap | appmehs.online</title>
+  <meta name="description" content="Create an XML sitemap for your website to improve search engine indexing. Free sitemap generator.">
+  <link rel="canonical" href="https://appmehs.online/tools/seo/sitemap-generator.html">
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/tools.css">
+  <link rel="stylesheet" href="../../css/dark-mode.css">
+</head>
+<body>
+  <div id="header-slot"></div>
+  <main>
+    <div class="page-header">
+      <div class="container">
+        <div class="breadcrumb"><a href="../../index.html">Home</a><span class="sep">/</span><a href="../../all-tools.html?cat=seo">SEO Tools</a><span class="sep">/</span><span>Sitemap Generator</span></div>
+        <h1>🗺️ Sitemap Generator</h1>
+        <p>Create an XML sitemap for your website to improve search indexing.</p>
+      </div>
+    </div>
+    <section class="tool-page">
+      <div class="container">
+        <div class="tool-workspace">
+          <div class="form-group"><label class="form-label" for="urls">Enter URLs (one per line)</label>
+            <textarea class="tool-textarea" id="urls" placeholder="https://example.com/&#10;https://example.com/about&#10;https://example.com/contact" style="min-height:180px;" oninput="generate()"></textarea>
+          </div>
+          <div class="settings-panel">
+            <div class="setting-item"><label for="freq">Change Frequency</label>
+              <select id="freq" onchange="generate()"><option value="daily">Daily</option><option value="weekly" selected>Weekly</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option><option value="always">Always</option><option value="never">Never</option></select>
+            </div>
+            <div class="setting-item"><label for="priority">Priority</label>
+              <select id="priority" onchange="generate()"><option value="1.0">1.0</option><option value="0.8" selected>0.8</option><option value="0.6">0.6</option><option value="0.4">0.4</option><option value="0.2">0.2</option></select>
+            </div>
+            <div class="setting-item"><label>&nbsp;</label>
+              <label style="display:flex;align-items:center;gap:6px;font-size:0.85rem;"><input type="checkbox" id="add-lastmod" checked onchange="generate()"> Add lastmod</label>
+            </div>
+          </div>
+          <div class="tool-workspace-header" style="margin-top:16px;"><h3>Generated Sitemap</h3>
+            <div class="tool-actions">
+              <button class="btn btn-sm btn-primary" onclick="copyToClipboard(document.getElementById('output').value)">Copy</button>
+              <button class="btn btn-sm btn-accent" onclick="downloadFile('sitemap.xml', document.getElementById('output').value, 'application/xml')">Download XML</button>
+            </div>
+          </div>
+          <textarea class="tool-textarea output" id="output" style="min-height:260px;font-family:monospace;font-size:0.82rem;" readonly></textarea>
+        </div>
+        <div class="tool-info" style="margin-top: 24px;">
+          <h3>📖 How to Use</h3>
+          <ul><li>Enter website URLs, one per line.</li><li>Choose change frequency and priority.</li><li>Download the XML file and upload to your website root.</li></ul>
+        </div>
+        <div class="related-tools" style="margin-top: 32px;"><h3>Related Tools</h3><div class="related-tools-grid tools-grid" id="related-tools-grid"></div></div>
+      </div>
+    </section>
+  </main>
+  <div id="footer-slot"></div>
+  <script src="../../js/tools-registry.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/app.js"></script>
+  <script>
+    function generate() {
+      const urls = document.getElementById('urls').value.split('\n').filter(u => u.trim());
+      const freq = document.getElementById('freq').value;
+      const priority = document.getElementById('priority').value;
+      const addLastmod = document.getElementById('add-lastmod').checked;
+      const today = new Date().toISOString().split('T')[0];
+
+      let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
+      xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
+      urls.forEach(url => {
+        xml += '  <url>\n';
+        xml += `    <loc>${url.trim()}</loc>\n`;
+        if (addLastmod) xml += `    <lastmod>${today}</lastmod>\n`;
+        xml += `    <changefreq>${freq}</changefreq>\n`;
+        xml += `    <priority>${priority}</priority>\n`;
+        xml += '  </url>\n';
+      });
+      xml += '</urlset>';
+      document.getElementById('output').value = xml;
+    }
+    document.addEventListener('DOMContentLoaded', () => { generate(); setTimeout(() => renderRelatedTools('sitemap-generator'), 60); });
+  </script>
+</body>
+</html>

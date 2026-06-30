@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>URL Encoder/Decoder — Free Online Tool | appmehs.online</title>
+  <meta name="description" content="Encode or decode URLs and query parameters. Free online URL encoder/decoder.">
+  <link rel="canonical" href="https://appmehs.online/tools/developer/url-encoder-decoder.html">
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/tools.css">
+  <link rel="stylesheet" href="../../css/dark-mode.css">
+</head>
+<body>
+  <div id="header-slot"></div>
+  <main>
+    <div class="page-header">
+      <div class="container">
+        <div class="breadcrumb"><a href="../../index.html">Home</a><span class="sep">/</span><a href="../../all-tools.html?cat=developer">Developer Tools</a><span class="sep">/</span><span>URL Encoder/Decoder</span></div>
+        <h1>🔗 URL Encoder/Decoder</h1>
+        <p>Encode or decode URLs and query parameters for safe web usage.</p>
+      </div>
+    </div>
+    <section class="tool-page">
+      <div class="container">
+        <div class="tool-workspace">
+          <div class="tool-two-col">
+            <div>
+              <div class="tool-workspace-header"><h3>Input</h3>
+                <div class="tool-actions"><button class="btn btn-sm btn-secondary" onclick="document.getElementById('input').value=''">Clear</button></div>
+              </div>
+              <textarea class="tool-textarea" id="input" placeholder="Enter URL or text to encode/decode..."></textarea>
+            </div>
+            <div>
+              <div class="tool-workspace-header"><h3>Output</h3>
+                <div class="tool-actions">
+                  <button class="btn btn-sm btn-primary" onclick="copyToClipboard(document.getElementById('output').value)">Copy</button>
+                </div>
+              </div>
+              <textarea class="tool-textarea output" id="output" readonly placeholder="Result will appear here..."></textarea>
+            </div>
+          </div>
+          <div class="tool-controls">
+            <button class="btn btn-primary" onclick="encodeURL()">Encode →</button>
+            <button class="btn btn-accent" onclick="decodeURL()">← Decode</button>
+            <button class="btn btn-secondary" onclick="encodeComp()">Encode Component</button>
+            <button class="btn btn-secondary" onclick="decodeComp()">Decode Component</button>
+          </div>
+        </div>
+        <div class="tool-info" style="margin-top: 24px;">
+          <h3>📖 How to Use</h3>
+          <ul><li>Enter a URL and click "Encode" to percent-encode it.</li><li>Enter an encoded URL and click "Decode" to decode it.</li><li>Use "Encode Component" for query parameter encoding.</li></ul>
+        </div>
+        <div class="related-tools" style="margin-top: 32px;"><h3>Related Tools</h3><div class="related-tools-grid tools-grid" id="related-tools-grid"></div></div>
+      </div>
+    </section>
+  </main>
+  <div id="footer-slot"></div>
+  <script src="../../js/tools-registry.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/app.js"></script>
+  <script>
+    function encodeURL() { try { document.getElementById('output').value = encodeURI(document.getElementById('input').value); showToast('Encoded!'); } catch(e) { showToast('Error: '+e.message,'error'); }}
+    function decodeURL() { try { document.getElementById('output').value = decodeURI(document.getElementById('input').value); showToast('Decoded!'); } catch(e) { showToast('Error: '+e.message,'error'); }}
+    function encodeComp() { try { document.getElementById('output').value = encodeURIComponent(document.getElementById('input').value); showToast('Encoded!'); } catch(e) { showToast('Error: '+e.message,'error'); }}
+    function decodeComp() { try { document.getElementById('output').value = decodeURIComponent(document.getElementById('input').value); showToast('Decoded!'); } catch(e) { showToast('Error: '+e.message,'error'); }}
+    document.addEventListener('DOMContentLoaded', () => { setTimeout(() => renderRelatedTools('url-encoder-decoder'), 60); });
+  </script>
+</body>
+</html>

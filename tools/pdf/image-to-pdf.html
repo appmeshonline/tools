@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Image to PDF — Convert Images to PDF | appmehs.online</title>
+  <meta name="description" content="Convert one or multiple images into a PDF document. Free online image to PDF converter.">
+  <link rel="canonical" href="https://appmehs.online/tools/pdf/image-to-pdf.html">
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/tools.css">
+  <link rel="stylesheet" href="../../css/dark-mode.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+  <div id="header-slot"></div>
+  <main>
+    <div class="page-header">
+      <div class="container">
+        <div class="breadcrumb"><a href="../../index.html">Home</a><span class="sep">/</span><a href="../../all-tools.html?cat=pdf">PDF Tools</a><span class="sep">/</span><span>Image to PDF</span></div>
+        <h1>📄 Image to PDF</h1>
+        <p>Convert one or multiple images into a single PDF document.</p>
+      </div>
+    </div>
+    <section class="tool-page">
+      <div class="container">
+        <div class="tool-workspace">
+          <div class="drop-zone" id="drop-zone">
+            <div class="drop-zone-icon">📁</div>
+            <h3>Drop images here or click to upload</h3>
+            <p>Supports JPG, PNG, WebP — multiple files allowed</p>
+            <input type="file" id="file-input" accept="image/*" multiple>
+          </div>
+          <div id="image-list" style="margin-top:16px;"></div>
+          <div class="settings-panel" id="settings" style="display:none;">
+            <div class="setting-item"><label for="page-size">Page Size</label>
+              <select id="page-size"><option value="a4">A4</option><option value="letter">Letter</option><option value="fit">Fit to Image</option></select>
+            </div>
+            <div class="setting-item"><label for="orientation">Orientation</label>
+              <select id="orientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select>
+            </div>
+            <div class="setting-item"><label for="margin">Margin (mm)</label><input type="number" id="margin" value="10" min="0" max="50"></div>
+          </div>
+          <div class="tool-controls" id="controls" style="display:none;">
+            <button class="btn btn-primary btn-lg" onclick="generatePDF()">Generate PDF</button>
+            <button class="btn btn-secondary" onclick="clearAll()">Clear All</button>
+          </div>
+        </div>
+        <div class="tool-info" style="margin-top: 24px;">
+          <h3>📖 How to Use</h3>
+          <ul><li>Upload one or more images (drag & drop supported).</li><li>Reorder or remove images as needed.</li><li>Choose page size and orientation.</li><li>Click "Generate PDF" to create and download.</li></ul>
+        </div>
+        <div class="related-tools" style="margin-top: 32px;"><h3>Related Tools</h3><div class="related-tools-grid tools-grid" id="related-tools-grid"></div></div>
+      </div>
+    </section>
+  </main>
+  <div id="footer-slot"></div>
+  <script src="../../js/tools-registry.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/app.js"></script>
+  <script>
+    let images = [];
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const dz = document.getElementById('drop-zone');
+      const fi = document.getElementById('file-input');
+      fi.addEventListener('change', (e) => addImages(e.target.files));
+      dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('drag-over'); });
+      dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+      dz.addEventListener('drop', (e) => { e.preventDefault(); dz.classList.remove('drag-over'); addImages(e.dataTransfer.files); });
+      setTimeout(() => renderRelatedTools('image-to-pdf'), 60);
+    });
+
+    function addImages(files) {
+      Array.from(files).forEach(file => {
+        if (!file.type.startsWith('image/')) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          images.push({ name: file.name, data: e.target.result });
+          renderList();
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderList() {
+      const list = document.getElementById('image-list');
+      document.getElementById('settings').style.display = images.length ? 'flex' : 'none';
+      document.getElementById('controls').style.display = images.length ? 'flex' : 'none';
+      list.innerHTML = images.map((img, i) => `
+        <div style="display:flex;align-items:center;gap:12px;padding:10px;background:var(--bg-secondary);border-radius:var(--radius-md);margin-bottom:8px;border:1px solid var(--border-color);">
+          <img src="${img.data}" alt="${img.name}" style="width:60px;height:60px;object-fit:cover;border-radius:var(--radius-sm);">
+          <span style="flex:1;font-size:0.88rem;font-weight:500;">${img.name}</span>
+          <span style="font-size:0.8rem;color:var(--text-tertiary);">Page ${i + 1}</span>
+          <button class="btn btn-sm btn-secondary" onclick="removeImage(${i})">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function removeImage(i) {
+      images.splice(i, 1);
+      renderList();
+    }
+
+    function clearAll() {
+      images = [];
+      renderList();
+      document.getElementById('file-input').value = '';
+    }
+
+    function generatePDF() {
+      if (!images.length) { showToast('Add at least one image', 'error'); return; }
+      const { jsPDF } = window.jspdf;
+      const pageSize = document.getElementById('page-size').value;
+      const orientation = document.getElementById('orientation').value;
+      const margin = parseInt(document.getElementById('margin').value) || 0;
+
+      const doc = pageSize === 'fit' ? null : new jsPDF({ orientation, unit: 'mm', format: pageSize });
+      let firstPage = true;
+      let promises = images.map(img => {
+        return new Promise(resolve => {
+          const imgEl = new Image();
+          imgEl.onload = () => resolve({ el: imgEl, data: img.data });
+          imgEl.src = img.data;
+        });
+      });
+
+      Promise.all(promises).then(loaded => {
+        let pdfDoc;
+        loaded.forEach((item, i) => {
+          const imgW = item.el.width;
+          const imgH = item.el.height;
+          if (pageSize === 'fit') {
+            const pw = imgW * 0.264583 + margin * 2;
+            const ph = imgH * 0.264583 + margin * 2;
+            if (i === 0) {
+              pdfDoc = new jsPDF({ unit: 'mm', format: [pw, ph] });
+            } else {
+              pdfDoc.addPage([pw, ph]);
+            }
+            pdfDoc.addImage(item.data, 'JPEG', margin, margin, pw - margin * 2, ph - margin * 2);
+          } else {
+            if (!firstPage) doc.addPage();
+            firstPage = false;
+            const pageW = doc.internal.pageSize.getWidth() - margin * 2;
+            const pageH = doc.internal.pageSize.getHeight() - margin * 2;
+            const ratio = Math.min(pageW / imgW, pageH / imgH);
+            const w = imgW * ratio;
+            const h = imgH * ratio;
+            const x = margin + (pageW - w) / 2;
+            const y = margin + (pageH - h) / 2;
+            doc.addImage(item.data, 'JPEG', x, y, w, h);
+          }
+        });
+        (pdfDoc || doc).save('images.pdf');
+        showToast('PDF generated!');
+      });
+    }
+  </script>
+</body>
+</html>

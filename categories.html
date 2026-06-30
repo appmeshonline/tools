@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tool Categories — appmehs.online</title>
+  <meta name="description" content="Browse tools by category: Text, Developer, SEO, Image, PDF and Misc tools. All free and browser-based.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://appmehs.online/categories.html">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dark-mode.css">
+</head>
+<body>
+  <div id="header-slot"></div>
+
+  <main>
+    <div class="page-header">
+      <div class="container">
+        <div class="breadcrumb">
+          <a href="index.html">Home</a>
+          <span class="sep">/</span>
+          <span>Categories</span>
+        </div>
+        <h1>Tool Categories</h1>
+        <p>Find the right tool by browsing our categories.</p>
+      </div>
+    </div>
+
+    <section class="section">
+      <div class="container">
+        <div class="categories-grid" id="categories-grid" style="grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px;"></div>
+      </div>
+    </section>
+
+    <!-- Category Sections -->
+    <div id="category-sections"></div>
+  </main>
+
+  <div id="footer-slot"></div>
+
+  <script src="js/tools-registry.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        renderCategoryCards('categories-grid');
+
+        // Render each category with its tools
+        const sectionsContainer = document.getElementById('category-sections');
+        Object.entries(CATEGORIES).forEach(([key, cat]) => {
+          const tools = getToolsByCategory(key);
+          const section = document.createElement('section');
+          section.className = 'section';
+          section.id = `cat-section-${key}`;
+          section.innerHTML = `
+            <div class="container">
+              <div class="section-header" style="text-align: left;">
+                <h2>${cat.icon} ${cat.name}</h2>
+                <p>${cat.description}</p>
+              </div>
+              <div class="tools-grid" id="cat-tools-${key}"></div>
+            </div>
+          `;
+          sectionsContainer.appendChild(section);
+          renderToolCards(tools, `cat-tools-${key}`);
+        });
+      }, 60);
+    });
+  </script>
+</body>
+</html>

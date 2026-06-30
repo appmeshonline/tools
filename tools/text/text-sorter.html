@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Text Sorter — Sort Lines Alphabetically | appmehs.online</title>
+  <meta name="description" content="Sort lines of text alphabetically, by length, or in reverse. Free online text sorter tool.">
+  <link rel="canonical" href="https://appmehs.online/tools/text/text-sorter.html">
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/tools.css">
+  <link rel="stylesheet" href="../../css/dark-mode.css">
+</head>
+<body>
+  <div id="header-slot"></div>
+  <main>
+    <div class="page-header">
+      <div class="container">
+        <div class="breadcrumb"><a href="../../index.html">Home</a><span class="sep">/</span><a href="../../all-tools.html?cat=text">Text Tools</a><span class="sep">/</span><span>Text Sorter</span></div>
+        <h1>📋 Text Sorter</h1>
+        <p>Sort lines of text alphabetically, by length, or in reverse order.</p>
+      </div>
+    </div>
+    <section class="tool-page">
+      <div class="container">
+        <div class="tool-workspace">
+          <div class="tool-workspace-header"><h3>Input Text (one item per line)</h3>
+            <div class="tool-actions">
+              <button class="btn btn-sm btn-secondary" onclick="document.getElementById('input').value=''">Clear</button>
+            </div>
+          </div>
+          <textarea class="tool-textarea" id="input" placeholder="Enter text, one item per line...&#10;Apple&#10;Banana&#10;Cherry&#10;Date"></textarea>
+          <div class="option-cards" style="margin: 16px 0;">
+            <button class="option-card active" onclick="sortText('az')">A → Z</button>
+            <button class="option-card" onclick="sortText('za')">Z → A</button>
+            <button class="option-card" onclick="sortText('short')">Short → Long</button>
+            <button class="option-card" onclick="sortText('long')">Long → Short</button>
+            <button class="option-card" onclick="sortText('reverse')">Reverse Lines</button>
+            <button class="option-card" onclick="sortText('random')">Shuffle</button>
+          </div>
+          <div class="tool-workspace-header"><h3>Result</h3>
+            <div class="tool-actions">
+              <button class="btn btn-sm btn-primary" onclick="copyToClipboard(document.getElementById('output').value)">Copy</button>
+              <button class="btn btn-sm btn-secondary" onclick="downloadFile('sorted-text.txt', document.getElementById('output').value)">Download</button>
+            </div>
+          </div>
+          <textarea class="tool-textarea output" id="output" readonly placeholder="Sorted text will appear here..."></textarea>
+        </div>
+        <div class="tool-info" style="margin-top: 24px;">
+          <h3>📖 How to Use</h3>
+          <ul><li>Enter one item per line in the input area.</li><li>Choose a sorting method.</li><li>The sorted result appears below.</li></ul>
+        </div>
+        <div class="related-tools" style="margin-top: 32px;"><h3>Related Tools</h3><div class="related-tools-grid tools-grid" id="related-tools-grid"></div></div>
+      </div>
+    </section>
+  </main>
+  <div id="footer-slot"></div>
+  <script src="../../js/tools-registry.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/app.js"></script>
+  <script>
+    function sortText(mode) {
+      const lines = document.getElementById('input').value.split('\n').filter(l => l.trim());
+      let sorted;
+      switch(mode) {
+        case 'az': sorted = [...lines].sort((a,b) => a.localeCompare(b)); break;
+        case 'za': sorted = [...lines].sort((a,b) => b.localeCompare(a)); break;
+        case 'short': sorted = [...lines].sort((a,b) => a.length - b.length); break;
+        case 'long': sorted = [...lines].sort((a,b) => b.length - a.length); break;
+        case 'reverse': sorted = [...lines].reverse(); break;
+        case 'random': sorted = [...lines].sort(() => Math.random() - 0.5); break;
+      }
+      document.getElementById('output').value = sorted.join('\n');
+      document.querySelectorAll('.option-card').forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+    }
+    document.addEventListener('DOMContentLoaded', () => { setTimeout(() => renderRelatedTools('text-sorter'), 60); });
+  </script>
+</body>
+</html>

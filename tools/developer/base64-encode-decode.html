@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Base64 Encode/Decode — Free Online Tool | appmehs.online</title>
+  <meta name="description" content="Encode text to Base64 or decode Base64 to text instantly. Free online Base64 encoder/decoder.">
+  <link rel="canonical" href="https://appmehs.online/tools/developer/base64-encode-decode.html">
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/tools.css">
+  <link rel="stylesheet" href="../../css/dark-mode.css">
+</head>
+<body>
+  <div id="header-slot"></div>
+  <main>
+    <div class="page-header">
+      <div class="container">
+        <div class="breadcrumb"><a href="../../index.html">Home</a><span class="sep">/</span><a href="../../all-tools.html?cat=developer">Developer Tools</a><span class="sep">/</span><span>Base64 Encode/Decode</span></div>
+        <h1>🔐 Base64 Encode/Decode</h1>
+        <p>Encode text to Base64 or decode Base64 back to text instantly.</p>
+      </div>
+    </div>
+    <section class="tool-page">
+      <div class="container">
+        <div class="tool-workspace">
+          <div class="tool-two-col">
+            <div>
+              <div class="tool-workspace-header"><h3>Input</h3>
+                <div class="tool-actions"><button class="btn btn-sm btn-secondary" onclick="document.getElementById('input').value=''">Clear</button></div>
+              </div>
+              <textarea class="tool-textarea" id="input" placeholder="Enter text to encode or Base64 to decode..."></textarea>
+            </div>
+            <div>
+              <div class="tool-workspace-header"><h3>Output</h3>
+                <div class="tool-actions">
+                  <button class="btn btn-sm btn-primary" onclick="copyToClipboard(document.getElementById('output').value)">Copy</button>
+                  <button class="btn btn-sm btn-secondary" onclick="downloadFile('base64-result.txt', document.getElementById('output').value)">Download</button>
+                </div>
+              </div>
+              <textarea class="tool-textarea output" id="output" readonly placeholder="Result will appear here..."></textarea>
+            </div>
+          </div>
+          <div class="tool-controls">
+            <button class="btn btn-primary" onclick="encode()">Encode →</button>
+            <button class="btn btn-accent" onclick="decode()">← Decode</button>
+          </div>
+        </div>
+        <div class="tool-info" style="margin-top: 24px;">
+          <h3>📖 How to Use</h3>
+          <ul><li>Enter plain text and click "Encode" to get Base64.</li><li>Enter Base64 string and click "Decode" to get plain text.</li></ul>
+        </div>
+        <div class="related-tools" style="margin-top: 32px;"><h3>Related Tools</h3><div class="related-tools-grid tools-grid" id="related-tools-grid"></div></div>
+      </div>
+    </section>
+  </main>
+  <div id="footer-slot"></div>
+  <script src="../../js/tools-registry.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/app.js"></script>
+  <script>
+    function encode() {
+      try {
+        const text = document.getElementById('input').value;
+        document.getElementById('output').value = btoa(unescape(encodeURIComponent(text)));
+        showToast('Encoded!');
+      } catch(e) { showToast('Encoding error: ' + e.message, 'error'); }
+    }
+    function decode() {
+      try {
+        const text = document.getElementById('input').value;
+        document.getElementById('output').value = decodeURIComponent(escape(atob(text)));
+        showToast('Decoded!');
+      } catch(e) { showToast('Invalid Base64 string', 'error'); }
+    }
+    document.addEventListener('DOMContentLoaded', () => { setTimeout(() => renderRelatedTools('base64-encode-decode'), 60); });
+  </script>
+</body>
+</html>

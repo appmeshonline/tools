@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Remove Duplicate Lines — Free Online Tool | appmehs.online</title>
+  <meta name="description" content="Remove duplicate lines from text. Keep only unique lines. Free online duplicate remover.">
+  <link rel="canonical" href="https://appmehs.online/tools/text/remove-duplicates.html">
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/tools.css">
+  <link rel="stylesheet" href="../../css/dark-mode.css">
+</head>
+<body>
+  <div id="header-slot"></div>
+  <main>
+    <div class="page-header">
+      <div class="container">
+        <div class="breadcrumb"><a href="../../index.html">Home</a><span class="sep">/</span><a href="../../all-tools.html?cat=text">Text Tools</a><span class="sep">/</span><span>Remove Duplicates</span></div>
+        <h1>🧹 Remove Duplicate Lines</h1>
+        <p>Remove duplicate lines from your text and keep only unique entries.</p>
+      </div>
+    </div>
+    <section class="tool-page">
+      <div class="container">
+        <div class="tool-workspace">
+          <div class="tool-workspace-header"><h3>Input Text</h3>
+            <div class="tool-actions"><button class="btn btn-sm btn-secondary" onclick="document.getElementById('input').value=''">Clear</button></div>
+          </div>
+          <textarea class="tool-textarea" id="input" placeholder="Paste text with duplicate lines here..."></textarea>
+          <div class="tool-controls">
+            <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;font-weight:500;">
+              <input type="checkbox" id="case-sensitive" checked> Case sensitive
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;font-weight:500;">
+              <input type="checkbox" id="trim-whitespace" checked> Trim whitespace
+            </label>
+            <button class="btn btn-primary" onclick="removeDuplicates()">Remove Duplicates</button>
+          </div>
+          <div class="stats-bar">
+            <div class="stat-item"><span class="stat-value" id="total-lines">0</span><span class="stat-label">Total Lines</span></div>
+            <div class="stat-item"><span class="stat-value" id="unique-lines">0</span><span class="stat-label">Unique</span></div>
+            <div class="stat-item"><span class="stat-value" id="removed-lines">0</span><span class="stat-label">Removed</span></div>
+          </div>
+          <div class="tool-workspace-header"><h3>Result</h3>
+            <div class="tool-actions">
+              <button class="btn btn-sm btn-primary" onclick="copyToClipboard(document.getElementById('output').value)">Copy</button>
+              <button class="btn btn-sm btn-secondary" onclick="downloadFile('unique-lines.txt', document.getElementById('output').value)">Download</button>
+            </div>
+          </div>
+          <textarea class="tool-textarea output" id="output" readonly placeholder="Unique lines will appear here..."></textarea>
+        </div>
+        <div class="tool-info" style="margin-top: 24px;">
+          <h3>📖 How to Use</h3>
+          <ul><li>Paste text with duplicate lines into the input area.</li><li>Configure case sensitivity and whitespace trimming.</li><li>Click "Remove Duplicates" to see unique lines.</li></ul>
+        </div>
+        <div class="related-tools" style="margin-top: 32px;"><h3>Related Tools</h3><div class="related-tools-grid tools-grid" id="related-tools-grid"></div></div>
+      </div>
+    </section>
+  </main>
+  <div id="footer-slot"></div>
+  <script src="../../js/tools-registry.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/app.js"></script>
+  <script>
+    function removeDuplicates() {
+      const text = document.getElementById('input').value;
+      const caseSensitive = document.getElementById('case-sensitive').checked;
+      const trimWs = document.getElementById('trim-whitespace').checked;
+      let lines = text.split('\n');
+      const total = lines.length;
+      const seen = new Set();
+      const unique = lines.filter(line => {
+        let key = trimWs ? line.trim() : line;
+        if (!caseSensitive) key = key.toLowerCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+      document.getElementById('output').value = unique.join('\n');
+      document.getElementById('total-lines').textContent = total;
+      document.getElementById('unique-lines').textContent = unique.length;
+      document.getElementById('removed-lines').textContent = total - unique.length;
+    }
+    document.addEventListener('DOMContentLoaded', () => { setTimeout(() => renderRelatedTools('remove-duplicates'), 60); });
+  </script>
+</body>
+</html>

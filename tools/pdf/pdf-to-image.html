@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF to Image — Convert PDF Pages to Images | appmehs.online</title>
+  <meta name="description" content="Convert PDF pages to high-quality PNG or JPEG images. Free online PDF to image converter.">
+  <link rel="canonical" href="https://appmehs.online/tools/pdf/pdf-to-image.html">
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/tools.css">
+  <link rel="stylesheet" href="../../css/dark-mode.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+  <div id="header-slot"></div>
+  <main>
+    <div class="page-header">
+      <div class="container">
+        <div class="breadcrumb"><a href="../../index.html">Home</a><span class="sep">/</span><a href="../../all-tools.html?cat=pdf">PDF Tools</a><span class="sep">/</span><span>PDF to Image</span></div>
+        <h1>🖼️ PDF to Image</h1>
+        <p>Convert PDF pages to high-quality images (PNG/JPEG).</p>
+      </div>
+    </div>
+    <section class="tool-page">
+      <div class="container">
+        <div class="tool-workspace">
+          <div class="drop-zone" id="drop-zone">
+            <div class="drop-zone-icon">📁</div>
+            <h3>Drop your PDF here or click to upload</h3>
+            <p>Select a PDF file to convert to images</p>
+            <input type="file" id="file-input" accept="application/pdf">
+          </div>
+          <div id="editor" style="display:none;">
+            <div class="settings-panel">
+              <div class="setting-item"><label for="scale">Scale (quality)</label>
+                <select id="scale"><option value="1">1x (Fast)</option><option value="1.5">1.5x</option><option value="2" selected>2x (Recommended)</option><option value="3">3x (High Quality)</option></select>
+              </div>
+              <div class="setting-item"><label for="format">Format</label>
+                <select id="format"><option value="image/png">PNG</option><option value="image/jpeg">JPEG</option></select>
+              </div>
+            </div>
+            <div class="tool-controls">
+              <button class="btn btn-primary btn-lg" onclick="convertPages()">Convert All Pages</button>
+              <button class="btn btn-secondary" onclick="reset()">Upload New PDF</button>
+            </div>
+            <div class="stats-bar">
+              <div class="stat-item"><span class="stat-value" id="page-count">0</span><span class="stat-label">Pages</span></div>
+              <div class="stat-item"><span class="stat-value" id="status">Ready</span><span class="stat-label">Status</span></div>
+            </div>
+            <div class="progress-bar-container"><div class="progress-bar-fill" id="progress"></div></div>
+            <div id="pages-output" style="margin-top:16px;"></div>
+          </div>
+        </div>
+        <div class="tool-info" style="margin-top: 24px;">
+          <h3>📖 How to Use</h3>
+          <ul><li>Upload a PDF file.</li><li>Choose scale (quality) and output format.</li><li>Click "Convert All Pages" to render each page as an image.</li><li>Download individual page images.</li></ul>
+        </div>
+        <div class="related-tools" style="margin-top: 32px;"><h3>Related Tools</h3><div class="related-tools-grid tools-grid" id="related-tools-grid"></div></div>
+      </div>
+    </section>
+  </main>
+  <div id="footer-slot"></div>
+  <script src="../../js/tools-registry.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/app.js"></script>
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    let pdfDoc = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const dz = document.getElementById('drop-zone');
+      const fi = document.getElementById('file-input');
+      fi.addEventListener('change', (e) => loadPDF(e.target.files[0]));
+      dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('drag-over'); });
+      dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+      dz.addEventListener('drop', (e) => { e.preventDefault(); dz.classList.remove('drag-over'); if (e.dataTransfer.files.length) loadPDF(e.dataTransfer.files[0]); });
+      setTimeout(() => renderRelatedTools('pdf-to-image'), 60);
+    });
+
+    async function loadPDF(file) {
+      if (!file || file.type !== 'application/pdf') { showToast('Please select a PDF file', 'error'); return; }
+      const data = await file.arrayBuffer();
+      try {
+        pdfDoc = await pdfjsLib.getDocument({ data }).promise;
+        document.getElementById('page-count').textContent = pdfDoc.numPages;
+        document.getElementById('drop-zone').style.display = 'none';
+        document.getElementById('editor').style.display = 'block';
+        showToast(`PDF loaded: ${pdfDoc.numPages} pages`);
+      } catch(e) { showToast('Failed to load PDF: ' + e.message, 'error'); }
+    }
+
+    async function convertPages() {
+      if (!pdfDoc) return;
+      const scale = parseFloat(document.getElementById('scale').value);
+      const format = document.getElementById('format').value;
+      const ext = format === 'image/png' ? 'png' : 'jpg';
+      const output = document.getElementById('pages-output');
+      output.innerHTML = '';
+
+      for (let i = 1; i <= pdfDoc.numPages; i++) {
+        document.getElementById('status').textContent = `Converting ${i}/${pdfDoc.numPages}`;
+        document.getElementById('progress').style.width = ((i / pdfDoc.numPages) * 100) + '%';
+        const page = await pdfDoc.getPage(i);
+        const viewport = page.getViewport({ scale });
+        const canvas = document.createElement('canvas');
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        const ctx = canvas.getContext('2d');
+        await page.render({ canvasContext: ctx, viewport }).promise;
+
+        const blob = await new Promise(r => canvas.toBlob(r, format, 0.92));
+        const url = URL.createObjectURL(blob);
+        output.innerHTML += `
+          <div style="margin-bottom:16px;padding:16px;background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:var(--radius-md);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span style="font-weight:600;font-size:0.9rem;">Page ${i}</span>
+              <a href="${url}" download="page-${i}.${ext}" class="btn btn-sm btn-primary">Download</a>
+            </div>
+            <img src="${url}" alt="Page ${i}" style="width:100%;border-radius:var(--radius-sm);border:1px solid var(--border-color);">
+          </div>`;
+      }
+      document.getElementById('status').textContent = 'Done!';
+      showToast('All pages converted!');
+    }
+
+    function reset() {
+      pdfDoc = null;
+      document.getElementById('drop-zone').style.display = 'block';
+      document.getElementById('editor').style.display = 'none';
+      document.getElementById('pages-output').innerHTML = '';
+      document.getElementById('file-input').value = '';
+      document.getElementById('progress').style.width = '0%';
+    }
+  </script>
+</body>
+</html>

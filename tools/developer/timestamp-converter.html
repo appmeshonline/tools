@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Timestamp Converter — Unix Epoch to Date | appmehs.online</title>
+  <meta name="description" content="Convert Unix timestamps to human-readable dates and vice versa. Free online timestamp converter.">
+  <link rel="canonical" href="https://appmehs.online/tools/developer/timestamp-converter.html">
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/tools.css">
+  <link rel="stylesheet" href="../../css/dark-mode.css">
+</head>
+<body>
+  <div id="header-slot"></div>
+  <main>
+    <div class="page-header">
+      <div class="container">
+        <div class="breadcrumb"><a href="../../index.html">Home</a><span class="sep">/</span><a href="../../all-tools.html?cat=developer">Developer Tools</a><span class="sep">/</span><span>Timestamp Converter</span></div>
+        <h1>🕐 Timestamp Converter</h1>
+        <p>Convert between Unix timestamps and human-readable dates.</p>
+      </div>
+    </div>
+    <section class="tool-page">
+      <div class="container">
+        <div class="tool-workspace">
+          <div class="stats-bar" style="margin-bottom: 20px;">
+            <div class="stat-item"><span class="stat-value" id="current-ts">—</span><span class="stat-label">Current Timestamp</span></div>
+            <div class="stat-item"><span class="stat-value" id="current-date">—</span><span class="stat-label">Current Date</span></div>
+          </div>
+
+          <div class="tool-two-col">
+            <div>
+              <h3 style="margin-bottom: 12px; font-size: 1rem;">Unix Timestamp → Date</h3>
+              <div class="form-group">
+                <label class="form-label" for="ts-input">Unix Timestamp (seconds)</label>
+                <input type="number" class="form-input" id="ts-input" placeholder="e.g. 1700000000">
+              </div>
+              <button class="btn btn-primary" onclick="tsToDate()" style="margin-bottom: 12px;">Convert to Date →</button>
+              <div class="code-block"><pre id="ts-result">Result will appear here...</pre><button class="copy-code-btn" onclick="copyToClipboard(document.getElementById('ts-result').textContent)">Copy</button></div>
+            </div>
+            <div>
+              <h3 style="margin-bottom: 12px; font-size: 1rem;">Date → Unix Timestamp</h3>
+              <div class="form-group">
+                <label class="form-label" for="date-input">Date & Time</label>
+                <input type="datetime-local" class="form-input" id="date-input">
+              </div>
+              <button class="btn btn-accent" onclick="dateToTs()" style="margin-bottom: 12px;">Convert to Timestamp →</button>
+              <div class="code-block"><pre id="date-result">Result will appear here...</pre><button class="copy-code-btn" onclick="copyToClipboard(document.getElementById('date-result').textContent)">Copy</button></div>
+            </div>
+          </div>
+        </div>
+        <div class="tool-info" style="margin-top: 24px;">
+          <h3>📖 How to Use</h3>
+          <ul><li>Enter a Unix timestamp to convert it to a human-readable date.</li><li>Pick a date and time to get the Unix timestamp.</li><li>The current timestamp updates in real-time.</li></ul>
+        </div>
+        <div class="related-tools" style="margin-top: 32px;"><h3>Related Tools</h3><div class="related-tools-grid tools-grid" id="related-tools-grid"></div></div>
+      </div>
+    </section>
+  </main>
+  <div id="footer-slot"></div>
+  <script src="../../js/tools-registry.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/app.js"></script>
+  <script>
+    function updateCurrent() {
+      const now = new Date();
+      document.getElementById('current-ts').textContent = Math.floor(now.getTime() / 1000);
+      document.getElementById('current-date').textContent = now.toLocaleString();
+    }
+
+    function tsToDate() {
+      const ts = parseInt(document.getElementById('ts-input').value);
+      if (isNaN(ts)) { showToast('Enter a valid timestamp', 'error'); return; }
+      const d = new Date(ts * 1000);
+      document.getElementById('ts-result').textContent =
+        `UTC:    ${d.toUTCString()}\nLocal:  ${d.toLocaleString()}\nISO:    ${d.toISOString()}\nDate:   ${d.toLocaleDateString()}\nTime:   ${d.toLocaleTimeString()}`;
+    }
+
+    function dateToTs() {
+      const val = document.getElementById('date-input').value;
+      if (!val) { showToast('Select a date', 'error'); return; }
+      const d = new Date(val);
+      const ts = Math.floor(d.getTime() / 1000);
+      document.getElementById('date-result').textContent =
+        `Timestamp (s):  ${ts}\nTimestamp (ms): ${d.getTime()}\nISO:            ${d.toISOString()}`;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateCurrent();
+      setInterval(updateCurrent, 1000);
+      const now = new Date();
+      document.getElementById('date-input').value = now.toISOString().slice(0, 16);
+      setTimeout(() => renderRelatedTools('timestamp-converter'), 60);
+    });
+  </script>
+</body>
+</html>

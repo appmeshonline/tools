@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Character Counter — Free Online Character Count Tool | appmehs.online</title>
+  <meta name="description" content="Count characters with and without spaces. Track character limits for Twitter, Instagram, and more.">
+  <link rel="canonical" href="https://appmehs.online/tools/text/character-counter.html">
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/tools.css">
+  <link rel="stylesheet" href="../../css/dark-mode.css">
+</head>
+<body>
+  <div id="header-slot"></div>
+  <main>
+    <div class="page-header">
+      <div class="container">
+        <div class="breadcrumb">
+          <a href="../../index.html">Home</a><span class="sep">/</span>
+          <a href="../../all-tools.html?cat=text">Text Tools</a><span class="sep">/</span>
+          <span>Character Counter</span>
+        </div>
+        <h1>🔤 Character Counter</h1>
+        <p>Count characters with and without spaces. Track character limits easily.</p>
+      </div>
+    </div>
+    <section class="tool-page">
+      <div class="container">
+        <div class="tool-workspace">
+          <div class="tool-workspace-header">
+            <h3>Enter Your Text</h3>
+            <div class="tool-actions">
+              <button class="btn btn-sm btn-secondary" onclick="document.getElementById('input').value='';countChars()">Clear</button>
+              <button class="btn btn-sm btn-secondary" onclick="copyToClipboard(document.getElementById('input').value)">Copy</button>
+            </div>
+          </div>
+          <textarea class="tool-textarea" id="input" placeholder="Type or paste your text here..." oninput="countChars()"></textarea>
+          <div class="stats-bar">
+            <div class="stat-item"><span class="stat-value" id="total-chars">0</span><span class="stat-label">Characters</span></div>
+            <div class="stat-item"><span class="stat-value" id="no-spaces">0</span><span class="stat-label">No Spaces</span></div>
+            <div class="stat-item"><span class="stat-value" id="words">0</span><span class="stat-label">Words</span></div>
+            <div class="stat-item"><span class="stat-value" id="lines">0</span><span class="stat-label">Lines</span></div>
+          </div>
+          <div style="margin-top: 16px;">
+            <h4 style="margin-bottom: 12px; font-size: 0.95rem;">Character Limits</h4>
+            <div id="limits-container"></div>
+          </div>
+        </div>
+        <div class="tool-info" style="margin-top: 24px;">
+          <h3>📖 How to Use</h3>
+          <ul>
+            <li>Type or paste your text into the text area above.</li>
+            <li>Character count updates in real-time.</li>
+            <li>Track popular platform character limits below the stats.</li>
+          </ul>
+        </div>
+        <div class="related-tools" style="margin-top: 32px;">
+          <h3>Related Tools</h3>
+          <div class="related-tools-grid tools-grid" id="related-tools-grid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="footer-slot"></div>
+  <script src="../../js/tools-registry.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/app.js"></script>
+  <script>
+    const LIMITS = [
+      { name: 'Twitter/X Post', limit: 280 },
+      { name: 'Instagram Caption', limit: 2200 },
+      { name: 'YouTube Title', limit: 100 },
+      { name: 'Meta Description', limit: 160 },
+      { name: 'Meta Title', limit: 60 },
+      { name: 'SMS', limit: 160 }
+    ];
+
+    function countChars() {
+      const text = document.getElementById('input').value;
+      const total = text.length;
+      const noSpaces = text.replace(/\s/g, '').length;
+      const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+      const lines = text ? text.split('\n').length : 0;
+
+      document.getElementById('total-chars').textContent = total;
+      document.getElementById('no-spaces').textContent = noSpaces;
+      document.getElementById('words').textContent = words;
+      document.getElementById('lines').textContent = lines;
+
+      const limitsContainer = document.getElementById('limits-container');
+      limitsContainer.innerHTML = LIMITS.map(l => {
+        const pct = Math.min((total / l.limit) * 100, 100);
+        const color = pct > 100 ? '#EF4444' : pct > 80 ? '#F59E0B' : 'var(--primary)';
+        return `
+          <div style="margin-bottom: 10px;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 4px;">
+              <span style="font-weight: 500;">${l.name}</span>
+              <span style="color: ${color}; font-weight: 600;">${total}/${l.limit}</span>
+            </div>
+            <div class="progress-bar-container">
+              <div class="progress-bar-fill" style="width: ${pct}%; background: ${color};"></div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      countChars();
+      setTimeout(() => renderRelatedTools('character-counter'), 60);
+    });
+  </script>
+</body>
+</html>

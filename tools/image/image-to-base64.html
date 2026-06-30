@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Image to Base64 — Convert Image to Base64 | appmehs.online</title>
+  <meta name="description" content="Convert images to Base64 encoded strings for embedding in HTML/CSS. Free at appmehs.online.">
+  <link rel="canonical" href="https://appmehs.online/tools/image/image-to-base64.html">
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/tools.css">
+  <link rel="stylesheet" href="../../css/dark-mode.css">
+</head>
+<body>
+  <div id="header-slot"></div>
+  <main>
+    <div class="page-header">
+      <div class="container">
+        <div class="breadcrumb"><a href="../../index.html">Home</a><span class="sep">/</span><a href="../../all-tools.html?cat=image">Image Tools</a><span class="sep">/</span><span>Image to Base64</span></div>
+        <h1>🖼️ Image to Base64</h1>
+        <p>Convert any image to a Base64 encoded string for embedding in code.</p>
+      </div>
+    </div>
+    <section class="tool-page">
+      <div class="container">
+        <div class="tool-workspace">
+          <div class="drop-zone" id="drop-zone">
+            <div class="drop-zone-icon">📁</div>
+            <h3>Drop your image here or click to upload</h3>
+            <p>Supports JPG, PNG, WebP, GIF, SVG</p>
+            <input type="file" id="file-input" accept="image/*">
+          </div>
+          <div id="editor" style="display:none;">
+            <div class="preview-area"><img id="preview" alt="Preview" style="max-height:200px;"></div>
+            <div class="stats-bar">
+              <div class="stat-item"><span class="stat-value" id="file-size">—</span><span class="stat-label">File Size</span></div>
+              <div class="stat-item"><span class="stat-value" id="b64-size">—</span><span class="stat-label">Base64 Size</span></div>
+              <div class="stat-item"><span class="stat-value" id="mime-type">—</span><span class="stat-label">Type</span></div>
+            </div>
+            <div class="tool-workspace-header" style="margin-top:16px;"><h3>Base64 String</h3>
+              <div class="tool-actions">
+                <button class="btn btn-sm btn-primary" onclick="copyToClipboard(document.getElementById('output').value)">Copy</button>
+                <button class="btn btn-sm btn-secondary" onclick="downloadFile('base64.txt', document.getElementById('output').value)">Download</button>
+              </div>
+            </div>
+            <textarea class="tool-textarea output" id="output" style="min-height:120px;font-size:0.78rem;" readonly></textarea>
+            <div class="tool-workspace-header" style="margin-top:16px;"><h3>Data URL (for HTML/CSS)</h3>
+              <div class="tool-actions"><button class="btn btn-sm btn-primary" onclick="copyToClipboard(document.getElementById('data-url').value)">Copy</button></div>
+            </div>
+            <textarea class="tool-textarea output" id="data-url" style="min-height:80px;font-size:0.78rem;" readonly></textarea>
+            <div class="tool-workspace-header" style="margin-top:16px;"><h3>HTML &lt;img&gt; Tag</h3>
+              <div class="tool-actions"><button class="btn btn-sm btn-primary" onclick="copyToClipboard(document.getElementById('html-tag').value)">Copy</button></div>
+            </div>
+            <textarea class="tool-textarea output" id="html-tag" style="min-height:60px;font-size:0.78rem;" readonly></textarea>
+            <div class="tool-controls"><button class="btn btn-secondary" onclick="reset()">Upload New</button></div>
+          </div>
+        </div>
+        <div class="tool-info" style="margin-top: 24px;">
+          <h3>📖 How to Use</h3>
+          <ul><li>Upload or drag an image file.</li><li>Copy the Base64 string, Data URL, or HTML tag.</li><li>Paste into your code to embed the image.</li></ul>
+        </div>
+        <div class="related-tools" style="margin-top: 32px;"><h3>Related Tools</h3><div class="related-tools-grid tools-grid" id="related-tools-grid"></div></div>
+      </div>
+    </section>
+  </main>
+  <div id="footer-slot"></div>
+  <script src="../../js/tools-registry.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/app.js"></script>
+  <script>
+    function formatSize(b) { return b < 1024 ? b+' B' : b < 1048576 ? (b/1024).toFixed(1)+' KB' : (b/1048576).toFixed(2)+' MB'; }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const dz = document.getElementById('drop-zone');
+      const fi = document.getElementById('file-input');
+      fi.addEventListener('change', (e) => convert(e.target.files[0]));
+      dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('drag-over'); });
+      dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+      dz.addEventListener('drop', (e) => { e.preventDefault(); dz.classList.remove('drag-over'); if (e.dataTransfer.files.length) convert(e.dataTransfer.files[0]); });
+      setTimeout(() => renderRelatedTools('image-to-base64'), 60);
+    });
+
+    function convert(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const dataUrl = e.target.result;
+        const base64 = dataUrl.split(',')[1];
+        document.getElementById('preview').src = dataUrl;
+        document.getElementById('file-size').textContent = formatSize(file.size);
+        document.getElementById('b64-size').textContent = formatSize(base64.length);
+        document.getElementById('mime-type').textContent = file.type;
+        document.getElementById('output').value = base64;
+        document.getElementById('data-url').value = dataUrl;
+        document.getElementById('html-tag').value = `<img src="${dataUrl}" alt="Embedded Image">`;
+        document.getElementById('drop-zone').style.display = 'none';
+        document.getElementById('editor').style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function reset() {
+      document.getElementById('drop-zone').style.display = 'block';
+      document.getElementById('editor').style.display = 'none';
+      document.getElementById('file-input').value = '';
+    }
+  </script>
+</body>
+</html>

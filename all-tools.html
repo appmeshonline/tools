@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>All Tools — appmehs.online | Free Online Utilities</title>
+  <meta name="description" content="Browse all 25+ free online tools. Filter by category — text, developer, SEO, image, PDF and misc tools.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://appmehs.online/all-tools.html">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dark-mode.css">
+</head>
+<body>
+  <div id="header-slot"></div>
+
+  <main>
+    <div class="page-header">
+      <div class="container">
+        <div class="breadcrumb">
+          <a href="index.html">Home</a>
+          <span class="sep">/</span>
+          <span>All Tools</span>
+        </div>
+        <h1>All Tools</h1>
+        <p>Browse our complete collection of free online tools.</p>
+      </div>
+    </div>
+
+    <section class="section">
+      <div class="container">
+        <!-- Search -->
+        <div class="search-container" style="margin-bottom: 24px;">
+          <div class="search-wrapper">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-input" id="search-input" placeholder="Search tools..." autocomplete="off">
+          </div>
+          <div class="search-results-dropdown" id="search-results"></div>
+        </div>
+
+        <!-- Category Filters -->
+        <div class="filter-tabs" id="filter-tabs">
+          <button class="filter-tab active" data-cat="all">All Tools</button>
+        </div>
+
+        <!-- Tools Grid -->
+        <div class="tools-grid" id="filtered-tools-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer-slot"></div>
+
+  <script src="js/tools-registry.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        // Build filter tabs
+        const tabsContainer = document.getElementById('filter-tabs');
+        Object.entries(CATEGORIES).forEach(([key, cat]) => {
+          const btn = document.createElement('button');
+          btn.className = 'filter-tab';
+          btn.dataset.cat = key;
+          btn.textContent = cat.name;
+          tabsContainer.appendChild(btn);
+        });
+
+        // Get category from URL param
+        const params = new URLSearchParams(window.location.search);
+        let activeCat = params.get('cat') || 'all';
+
+        function filterTools(cat) {
+          activeCat = cat;
+          document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+          document.querySelector(`.filter-tab[data-cat="${cat}"]`).classList.add('active');
+
+          const tools = cat === 'all' ? TOOLS : getToolsByCategory(cat);
+          renderToolCards(tools, 'filtered-tools-grid');
+        }
+
+        // Filter tab click
+        tabsContainer.addEventListener('click', (e) => {
+          if (e.target.classList.contains('filter-tab')) {
+            filterTools(e.target.dataset.cat);
+          }
+        });
+
+        // Page search filter
+        const pageSearch = document.getElementById('search-input');
+        pageSearch.addEventListener('input', (e) => {
+          const q = e.target.value.trim().toLowerCase();
+          if (q.length < 2) {
+            filterTools(activeCat);
+            return;
+          }
+          const tools = searchTools(q);
+          renderToolCards(tools, 'filtered-tools-grid');
+        });
+
+        // Initial render
+        filterTools(activeCat);
+      }, 60);
+    });
+  </script>
+</body>
+</html>

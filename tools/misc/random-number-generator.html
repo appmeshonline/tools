@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Random Number Generator — Generate Random Numbers | appmehs.online</title>
+  <meta name="description" content="Generate random numbers in any range. Multiple generation modes. Free online tool.">
+  <link rel="canonical" href="https://appmehs.online/tools/misc/random-number-generator.html">
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/tools.css">
+  <link rel="stylesheet" href="../../css/dark-mode.css">
+</head>
+<body>
+  <div id="header-slot"></div>
+  <main>
+    <div class="page-header">
+      <div class="container">
+        <div class="breadcrumb"><a href="../../index.html">Home</a><span class="sep">/</span><a href="../../all-tools.html?cat=misc">Misc Tools</a><span class="sep">/</span><span>Random Number Generator</span></div>
+        <h1>🎲 Random Number Generator</h1>
+        <p>Generate random numbers within a custom range.</p>
+      </div>
+    </div>
+    <section class="tool-page">
+      <div class="container">
+        <div class="tool-workspace">
+          <div id="result" style="text-align:center;padding:32px 0;">
+            <div id="random-result" style="font-size:4rem;font-weight:800;color:var(--primary);margin-bottom:8px;">—</div>
+            <p style="color:var(--text-tertiary);font-size:0.9rem;">Click generate to get a random number</p>
+          </div>
+          <div class="settings-panel">
+            <div class="setting-item"><label for="min-val">Min</label><input type="number" class="form-input" id="min-val" value="1"></div>
+            <div class="setting-item"><label for="max-val">Max</label><input type="number" class="form-input" id="max-val" value="100"></div>
+            <div class="setting-item"><label for="count">Count</label><input type="number" class="form-input" id="count" value="1" min="1" max="100"></div>
+            <div class="setting-item"><label>&nbsp;</label>
+              <label style="display:flex;align-items:center;gap:6px;font-size:0.85rem;"><input type="checkbox" id="unique"> Unique only</label>
+            </div>
+            <div class="setting-item"><label>&nbsp;</label>
+              <label style="display:flex;align-items:center;gap:6px;font-size:0.85rem;"><input type="checkbox" id="decimals"> Allow decimals</label>
+            </div>
+          </div>
+          <div class="tool-controls" style="justify-content:center;">
+            <button class="btn btn-primary btn-lg" onclick="generateRandom()">Generate</button>
+            <button class="btn btn-secondary" onclick="copyToClipboard(document.getElementById('output').value)">Copy</button>
+          </div>
+          <textarea class="tool-textarea output" id="output" style="min-height:80px;text-align:center;font-size:1.2rem;" readonly placeholder="Results will appear here..."></textarea>
+          <div id="history" style="margin-top:16px;">
+            <h4 style="font-size:0.9rem;margin-bottom:8px;">History</h4>
+            <div id="history-list" style="font-size:0.85rem;color:var(--text-tertiary);"></div>
+          </div>
+        </div>
+        <div class="tool-info" style="margin-top: 24px;">
+          <h3>📖 How to Use</h3>
+          <ul><li>Set the minimum and maximum range.</li><li>Choose how many numbers to generate.</li><li>Toggle "Unique only" to prevent duplicate numbers.</li><li>Toggle "Allow decimals" for decimal numbers.</li></ul>
+        </div>
+        <div class="related-tools" style="margin-top: 32px;"><h3>Related Tools</h3><div class="related-tools-grid tools-grid" id="related-tools-grid"></div></div>
+      </div>
+    </section>
+  </main>
+  <div id="footer-slot"></div>
+  <script src="../../js/tools-registry.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/app.js"></script>
+  <script>
+    let history = [];
+
+    function generateRandom() {
+      const min = parseFloat(document.getElementById('min-val').value);
+      const max = parseFloat(document.getElementById('max-val').value);
+      const count = Math.min(parseInt(document.getElementById('count').value) || 1, 100);
+      const unique = document.getElementById('unique').checked;
+      const decimals = document.getElementById('decimals').checked;
+
+      if (min >= max) { showToast('Min must be less than Max', 'error'); return; }
+      if (unique && !decimals && (max - min + 1) < count) { showToast('Range too small for unique numbers', 'error'); return; }
+
+      const results = [];
+      const seen = new Set();
+      while (results.length < count) {
+        let num;
+        if (decimals) {
+          num = Math.random() * (max - min) + min;
+          num = Math.round(num * 100) / 100;
+        } else {
+          num = Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+        if (unique && seen.has(num)) continue;
+        seen.add(num);
+        results.push(num);
+      }
+
+      if (count === 1) {
+        document.getElementById('random-result').textContent = results[0];
+      } else {
+        document.getElementById('random-result').textContent = results[0] + '...';
+      }
+      document.getElementById('output').value = results.join(', ');
+      history.unshift(results.join(', '));
+      if (history.length > 10) history.pop();
+      document.getElementById('history-list').innerHTML = history.map((h, i) => `<div style="padding:4px 0;border-bottom:1px solid var(--border-light);">${h}</div>`).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => { setTimeout(() => renderRelatedTools('random-number-generator'), 60); });
+  </script>
+</body>
+</html>

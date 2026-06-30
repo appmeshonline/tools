@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Keyboard Tester — Test Every Key | appmehs.online</title>
+  <meta name="description" content="Test every key on your keyboard with visual feedback. Free online keyboard tester tool.">
+  <link rel="canonical" href="https://appmehs.online/tools/text/keyboard-tester.html">
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/tools.css">
+  <link rel="stylesheet" href="../../css/dark-mode.css">
+</head>
+<body>
+  <div id="header-slot"></div>
+  <main>
+    <div class="page-header">
+      <div class="container">
+        <div class="breadcrumb"><a href="../../index.html">Home</a><span class="sep">/</span><a href="../../all-tools.html?cat=text">Text Tools</a><span class="sep">/</span><span>Keyboard Tester</span></div>
+        <h1>🎹 Keyboard Tester</h1>
+        <p>Press any key to test it. Visual feedback for every keypress.</p>
+      </div>
+    </div>
+    <section class="tool-page">
+      <div class="container">
+        <div class="tool-workspace">
+          <div class="stats-bar" style="margin-bottom: 20px;">
+            <div class="stat-item"><span class="stat-value" id="last-key">—</span><span class="stat-label">Last Key</span></div>
+            <div class="stat-item"><span class="stat-value" id="key-code">—</span><span class="stat-label">Key Code</span></div>
+            <div class="stat-item"><span class="stat-value" id="keys-pressed">0</span><span class="stat-label">Pressed</span></div>
+          </div>
+          <div class="keyboard-display" id="keyboard"></div>
+          <div class="tool-controls" style="justify-content: center; margin-top: 20px;">
+            <button class="btn btn-secondary" onclick="resetKeyboard()">Reset All Keys</button>
+          </div>
+        </div>
+        <div class="tool-info" style="margin-top: 24px;">
+          <h3>📖 How to Use</h3>
+          <ul><li>Press any key on your keyboard.</li><li>The key will highlight in blue when pressed.</li><li>Previously pressed keys stay highlighted in light blue.</li><li>Use this to test if all keys on your keyboard are working.</li></ul>
+        </div>
+        <div class="related-tools" style="margin-top: 32px;"><h3>Related Tools</h3><div class="related-tools-grid tools-grid" id="related-tools-grid"></div></div>
+      </div>
+    </section>
+  </main>
+  <div id="footer-slot"></div>
+  <script src="../../js/tools-registry.js"></script>
+  <script src="../../js/components.js"></script>
+  <script src="../../js/app.js"></script>
+  <script>
+    const ROWS = [
+      [['Esc','Escape'],['F1','F1'],['F2','F2'],['F3','F3'],['F4','F4'],['F5','F5'],['F6','F6'],['F7','F7'],['F8','F8'],['F9','F9'],['F10','F10'],['F11','F11'],['F12','F12']],
+      [['`','Backquote'],['1','Digit1'],['2','Digit2'],['3','Digit3'],['4','Digit4'],['5','Digit5'],['6','Digit6'],['7','Digit7'],['8','Digit8'],['9','Digit9'],['0','Digit0'],['-','Minus'],['=','Equal'],['⌫','Backspace','key-wider']],
+      [['Tab','Tab','key-wide'],['Q','KeyQ'],['W','KeyW'],['E','KeyE'],['R','KeyR'],['T','KeyT'],['Y','KeyY'],['U','KeyU'],['I','KeyI'],['O','KeyO'],['P','KeyP'],['[','BracketLeft'],[']','BracketRight'],['\\','Backslash','key-wide']],
+      [['Caps','CapsLock','key-wider'],['A','KeyA'],['S','KeyS'],['D','KeyD'],['F','KeyF'],['G','KeyG'],['H','KeyH'],['J','KeyJ'],['K','KeyK'],['L','KeyL'],[';','Semicolon'],["'",'Quote'],['Enter','Enter','key-widest']],
+      [['Shift','ShiftLeft','key-widest'],['Z','KeyZ'],['X','KeyX'],['C','KeyC'],['V','KeyV'],['B','KeyB'],['N','KeyN'],['M','KeyM'],[',','Comma'],['.','Period'],['/','Slash'],['Shift','ShiftRight','key-widest']],
+      [['Ctrl','ControlLeft','key-wide'],['Win','MetaLeft','key-wide'],['Alt','AltLeft','key-wide'],['Space','Space','key-space'],['Alt','AltRight','key-wide'],['Win','MetaRight','key-wide'],['Ctrl','ControlRight','key-wide']]
+    ];
+
+    let pressedCount = 0;
+
+    function buildKeyboard() {
+      const kb = document.getElementById('keyboard');
+      kb.innerHTML = ROWS.map(row =>
+        `<div class="keyboard-row">${row.map(k =>
+          `<div class="key ${k[2]||''}" data-code="${k[1]}" id="key-${k[1]}">${k[0]}</div>`
+        ).join('')}</div>`
+      ).join('');
+    }
+
+    function resetKeyboard() {
+      document.querySelectorAll('.key').forEach(k => { k.classList.remove('pressed','was-pressed'); });
+      pressedCount = 0;
+      document.getElementById('keys-pressed').textContent = 0;
+      document.getElementById('last-key').textContent = '—';
+      document.getElementById('key-code').textContent = '—';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      buildKeyboard();
+
+      document.addEventListener('keydown', (e) => {
+        e.preventDefault();
+        const key = document.getElementById('key-' + e.code);
+        if (key && !key.classList.contains('was-pressed')) {
+          pressedCount++;
+          document.getElementById('keys-pressed').textContent = pressedCount;
+        }
+        if (key) { key.classList.add('pressed'); key.classList.add('was-pressed'); }
+        document.getElementById('last-key').textContent = e.key;
+        document.getElementById('key-code').textContent = e.code;
+      });
+
+      document.addEventListener('keyup', (e) => {
+        const key = document.getElementById('key-' + e.code);
+        if (key) key.classList.remove('pressed');
+      });
+
+      setTimeout(() => renderRelatedTools('keyboard-tester'), 60);
+    });
+  </script>
+</body>
+</html>
